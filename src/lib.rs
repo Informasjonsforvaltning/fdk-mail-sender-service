@@ -9,6 +9,7 @@ use actix_web::{
     get, middleware::Logger, post, web, App, HttpRequest, Responder,
 };
 use lettre::{message::Mailbox, Message};
+use subtle::ConstantTimeEq;
 
 use crate::{
     error::Error,
@@ -160,7 +161,7 @@ pub fn validate_api_key(request: &HttpRequest, api_key: &str) -> Result<(), Erro
         .to_str()
         .map_err(|_| Error::Unauthorized("Invalid api key".to_string()))?;
 
-    if token == api_key {
+    if bool::from(token.as_bytes().ct_eq(api_key.as_bytes())) {
         Ok(())
     } else {
         Err(Error::Unauthorized("Incorrect api key".to_string()))
