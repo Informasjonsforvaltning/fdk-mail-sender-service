@@ -1,0 +1,11 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - service-fdk-mail-sender-service.yaml
+  - deployment-fdk-mail-sender-service.yaml
+
+images:
+  - name: fdk-mail-sender-service
+    newName: ghcr.io/informasjonsforvaltning/fdk-mail-sender-service
+    newTag: $(GIT_COMMIT_SHA)

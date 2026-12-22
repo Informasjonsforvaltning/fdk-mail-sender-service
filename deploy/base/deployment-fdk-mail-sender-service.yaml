@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fdk-mail-sender-service
+  labels:
+    fdk.service: fdk-mail-sender-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      fdk.service: fdk-mail-sender-service
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        fdk.service: fdk-mail-sender-service
+      annotations:
+        prometheus.io/scrape: "true"
+    spec:
+      containers:
+        - name: fdk-mail-sender-service
+          image: fdk-mail-sender-service
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: API_KEY
+            - name: SMTP_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: SMTP_HOST
+            - name: SMTP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: SMTP_PORT
+                  optional: true
+            - name: SMTP_USER
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: SMTP_USER
+                  optional: true
+            - name: SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: SMTP_PASSWORD
+                  optional: true
+            - name: SMTP_EHLO_DOMAIN
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: SMTP_EHLO_DOMAIN
+                  optional: true
+            - name: TLS_DOMAIN
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: TLS_DOMAIN
+                  optional: true
+            - name: TLS_CERT
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: TLS_CERT
+                  optional: true
+            - name: ALLOWED_SENDERS
+              valueFrom:
+                secretKeyRef:
+                  name: fdk-smtp
+                  key: ALLOWED_SENDERS
+                  optional: true
+          resources:
+            requests:
+              memory: "50Mi"
+              cpu: "10m"
+            limits:
+              memory: "50Mi"
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+      restartPolicy: Always
